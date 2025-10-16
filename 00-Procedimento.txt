@@ -1,0 +1,44 @@
+1- Executar via gitBash o jarAtualiza.sh que faz download dos arquivos .jar
+	sh jarAtualiza.sh
+2- No Projeto do jmeterPneon gerar jar do pacote com.performaNeon.backListener
+	No pacote, clicar com botão direito e "Export..." - "JAR File" - "PerformaBackListener.jar"
+	Adicionar/Atualizar esse jar neste diretório atual
+	*jar do limitadr de RPS é adicionado automaticamente pelo taurus
+3- Via vscode, nos arquivos Dockerfile e load-test.sh, salvar usando Unix line endings. Mudando de “CRLF” para “LF”, no canto inferior direito.
+4- Executar o comando para geração da imagem (não esquecer do ultimo "."):
+	docker build -f Dockerfile -t perf-taurus .
+5- Confirmar a existencia da imagem
+	docker images
+6- Run container pra confirmar versao
+	docker run -e EXEC_ID='123' perf-taurus
+7- Navegar no container
+	docker run -it --entrypoint /bin/bash perf-taurus
+8- Upload da imagem para ECR via powershell (para funcionar okta-cli)
+SP
+	okta-aws qa ecr get-login-password --region sa-east-1 | docker login --username AWS --password-stdin xxxxxxxxxx.dkr.ecr.sa-east-1.amazonaws.com
+	docker tag perf-taurus:latest xxxxxxxxxx.dkr.ecr.sa-east-1.amazonaws.com/perf-ecrtaurus:latest
+	docker push xxxxxxxxxx.dkr.ecr.sa-east-1.amazonaws.com/perf-ecrtaurus:latest
+Norte da Virginia
+	okta-aws qa ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin xxxxxxxxxx.dkr.ecr.us-east-1.amazonaws.com
+	docker tag perf-taurus:latest xxxxxxxxxx.dkr.ecr.us-east-1.amazonaws.com/perf-ecrtaurus:latest
+	docker push xxxxxxxxxx.dkr.ecr.us-east-1.amazonaws.com/perf-ecrtaurus:latest
+
+
+
+
+
+
+
+
+
+
+
+Dicas
+Para Excutar um comando grande, colocar em arquivo .sh e executar via gitbash:
+#!/bin/bash
+aws dynamodb --region sa-east-1 update-item \
+	--table-name perf-tableTaskStatus \
+	--key {\"execId\":{\"S\":\"124\"}} \
+	--update-expression 'SET #status = :status, #exitCode = :exitCode' \
+	--expression-attribute-names "{\"#status\":\"status\" , \"#exitCode\":\"exitCode\"}" \
+	--expression-attribute-values "{\":status\":{\"S\":\"on\"}, \":exitCode\":{\"S\":\"123\"}}"
